@@ -4,277 +4,132 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TimeNetwork RH | Administración</title>
+<title>TimeNetwork RH</title>
 <style>
-:root {
-  --navy:#101c2b;
-  --navy2:#1b2b40;
-  --orange:#f58220;
-  --bg:#f3f5f8;
-  --white:#ffffff;
-  --text:#263445;
-  --muted:#8290a0;
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f1f4f9;color:#202b3c}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;background:#101d32;color:white;padding:25px 18px}
+.logo{font-size:23px;font-weight:bold;margin-bottom:8px}
+.logo span{color:#e63946}
+.subtitle{font-size:12px;color:#aab6c8;margin-bottom:35px}
+.menu-title{font-size:11px;color:#8493a9;margin:20px 10px 12px}
+.menu button{width:100%;border:0;background:transparent;color:#cbd5e1;padding:14px 12px;text-align:left;border-radius:7px;margin:3px 0;cursor:pointer;font-size:14px}
+.menu button:hover,.menu button.active{background:#263b59;color:white}
+.main{flex:1;padding:30px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;gap:15px}
+.topbar h1{font-size:25px}
+.admin{background:white;padding:12px 18px;border-radius:9px;font-size:13px}
+.welcome{background:linear-gradient(110deg,#152b49,#23618b);color:white;padding:27px;border-radius:12px;margin-bottom:25px}
+.welcome h2{font-size:23px;margin-bottom:9px}
+.welcome p{color:#d7e5f3;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px}
+.card{background:white;padding:22px;border-radius:11px;box-shadow:0 3px 12px #172b4610}
+.card small{color:#718096;font-size:13px}
+.card h2{font-size:29px;margin-top:13px;color:#193653}
+.section{background:white;border-radius:11px;padding:23px;min-height:190px}
+.section h3{margin-bottom:18px}
+.empty{color:#8491a3;padding:25px 0;text-align:center}
+.footer{text-align:center;color:#8a96a7;font-size:12px;margin-top:30px}
+.page{display:none}
+.page.active{display:block}
+.action{background:#1e6090;color:white;border:0;padding:11px 17px;border-radius:7px;cursor:pointer}
+input{padding:11px;border:1px solid #d8dee8;border-radius:6px;width:100%;margin:8px 0 15px}
+@media(max-width:850px){
+.layout{display:block}
+.sidebar{width:100%;padding:17px}
+.sidebar .subtitle{margin-bottom:12px}
+.menu{display:flex;overflow-x:auto;gap:5px}
+.menu-title{display:none}
+.menu button{white-space:nowrap;width:auto}
+.main{padding:18px}
+.cards{grid-template-columns:repeat(2,1fr)}
 }
-* {box-sizing:border-box}
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-.layout {display:flex;min-height:100vh}
-.sidebar {
-  width:250px;
-  background:var(--navy);
-  color:white;
-  padding:25px 16px;
-  flex-shrink:0;
-}
-.brand {
-  font-size:22px;
-  font-weight:bold;
-  padding:5px 10px 28px;
-}
-.brand span {color:var(--orange)}
-.brand small {
-  display:block;
-  font-size:11px;
-  color:#aeb9c7;
-  margin-top:7px;
-  font-weight:normal;
-}
-.menu-label {
-  color:#8190a2;
-  font-size:11px;
-  padding:15px 12px 8px;
-}
-.menu button {
-  display:block;
-  width:100%;
-  border:0;
-  background:transparent;
-  color:#dce3ec;
-  text-align:left;
-  padding:13px 12px;
-  border-radius:7px;
-  cursor:pointer;
-  font-size:14px;
-  margin:3px 0;
-}
-.menu button:hover,.menu button.active {
-  background:var(--navy2);
-  color:white;
-  border-left:3px solid var(--orange);
-}
-.main {flex:1;min-width:0}
-.topbar {
-  background:white;
-  padding:19px 28px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #e7ebf0;
-}
-.topbar strong {font-size:15px}
-.admin {font-size:13px;color:var(--muted)}
-.content {padding:30px}
-.heading {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap;
-  margin-bottom:25px;
-}
-h1 {font-size:25px;margin:0 0 7px}
-.subtitle {font-size:13px;color:var(--muted)}
-.cards {
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:16px;
-  margin-bottom:25px;
-}
-.card {
-  background:white;
-  padding:21px;
-  border-radius:12px;
-  box-shadow:0 2px 10px #18283b0b;
-}
-.card-label {font-size:13px;color:var(--muted)}
-.number {font-size:29px;font-weight:bold;margin:13px 0 5px}
-.card-note {font-size:11px;color:#8390a0}
-.section {
-  background:white;
-  border-radius:12px;
-  padding:23px;
-  margin-bottom:20px;
-}
-.section h2 {font-size:17px;margin:0 0 18px}
-.actions {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:13px;
-}
-.action {
-  border:1px solid #e8edf2;
-  border-radius:9px;
-  padding:17px;
-  background:white;
-  text-align:left;
-  cursor:pointer;
-  color:var(--text);
-}
-.action:hover {border-color:var(--orange)}
-.action b {display:block;margin-bottom:7px}
-.action small {color:var(--muted)}
-.status {
-  color:#d97706;
-  background:#fff4df;
-  padding:5px 9px;
-  border-radius:20px;
-  font-size:11px;
-}
-button:focus-visible {outline:2px solid var(--orange)}
-.footer {color:#9aa4b0;font-size:11px;text-align:center;padding:20px}
-.mobile-menu {display:none}
-@media(max-width:950px) {
-  .cards {grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:650px) {
-  .sidebar {display:none;width:100%}
-  .sidebar.open {display:block}
-  .layout {display:block}
-  .mobile-menu {display:block}
-  .content {padding:19px 14px}
-  .topbar {padding:15px}
-  .cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .card {padding:15px}
-  .number {font-size:24px}
-  .actions {grid-template-columns:1fr}
-}
+@media(max-width:450px){.cards{grid-template-columns:1fr}.topbar h1{font-size:19px}}
 </style>
 </head>
 <body>
 <div class="layout">
-
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    TimeNetwork <span>RH</span>
-    <small>GESTIÓN DE PERSONAL</small>
-  </div>
-
-  <div class="menu-label">MENÚ PRINCIPAL</div>
-  <nav class="menu">
-    <button class="active" onclick="showPage('Inicio',this)">⌂ &nbsp; Inicio</button>
-    <button onclick="showPage('Empleados',this)">♙ &nbsp; Empleados</button>
-    <button onclick="showPage('Asistencias',this)">◷ &nbsp; Asistencias</button>
-    <button onclick="showPage('Checador QR',this)">▦ &nbsp; Checador QR</button>
-    <button onclick="showPage('Incidencias',this)">▤ &nbsp; Incidencias</button>
-    <button onclick="showPage('Reportes',this)">▥ &nbsp; Reportes</button>
-  </nav>
-
-  <div class="menu-label">CONFIGURACIÓN</div>
-  <nav class="menu">
-    <button onclick="showPage('Configuración',this)">⚙ &nbsp; Configuración</button>
-  </nav>
+<aside class="sidebar">
+<div class="logo">TimeNetwork <span>RH</span></div>
+<div class="subtitle">CONTROL DE PERSONAL</div>
+<div class="menu-title">MENÚ PRINCIPAL</div>
+<nav class="menu">
+<button class="active" onclick="showPage('inicio',this)">⌂ Inicio</button>
+<button onclick="showPage('empleados',this)">♙ Empleados</button>
+<button onclick="showPage('asistencia',this)">▣ Asistencia QR</button>
+<button onclick="showPage('reportes',this)">▤ Reportes</button>
+<button onclick="showPage('usuarios',this)">⚙ Usuarios</button>
+</nav>
 </aside>
 
 <main class="main">
-  <header class="topbar">
-    <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-    <strong id="topTitle">Panel administrativo</strong>
-    <div class="admin">Administrador | TimeNetwork RH</div>
-  </header>
+<header class="topbar">
+<h1 id="pageTitle">Panel principal</h1>
+<div class="admin">Administrador</div>
+</header>
 
-  <div class="content">
-    <div class="heading">
-      <div>
-        <h1 id="pageTitle">Panel principal</h1>
-        <div class="subtitle">Bienvenido al sistema de Recursos Humanos.</div>
-      </div>
-      <span class="status">Sistema en desarrollo</span>
-    </div>
-
-    <div id="dashboard">
-      <div class="cards">
-        <div class="card">
-          <div class="card-label">Total de empleados</div>
-          <div class="number">0</div>
-          <div class="card-note">Personal registrado</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Asistencias de hoy</div>
-          <div class="number">0</div>
-          <div class="card-note">Registros del día</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Retardos</div>
-          <div class="number">0</div>
-          <div class="card-note">Pendientes de revisión</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Incidencias</div>
-          <div class="number">0</div>
-          <div class="card-note">Solicitudes registradas</div>
-        </div>
-      </div>
-
-      <section class="section">
-        <h2>Accesos rápidos</h2>
-        <div class="actions">
-          <button class="action" onclick="showPage('Empleados')">
-            <b>♙ Empleados</b>
-            <small>Administrar personal</small>
-          </button>
-          <button class="action" onclick="showPage('Checador QR')">
-            <b>▦ Checador QR</b>
-            <small>Control de entradas y salidas</small>
-          </button>
-          <button class="action" onclick="showPage('Reportes')">
-            <b>▥ Reportes</b>
-            <small>Consultar estadísticas</small>
-          </button>
-        </div>
-      </section>
-
-      <section class="section">
-        <h2>Actividad reciente</h2>
-        <p class="subtitle">Todavía no existen registros de asistencia.</p>
-      </section>
-    </div>
-
-    <div id="otherPage" class="section" style="display:none">
-      <h2 id="otherTitle"></h2>
-      <p class="subtitle" id="otherDescription"></p>
-      <p>Este módulo se construirá en la siguiente etapa del proyecto.</p>
-    </div>
-  </div>
-
-  <div class="footer">
-    TimeNetwork RH · Sistema de gestión de personal
-  </div>
-</main>
+<div class="page active" id="inicio">
+<div class="welcome">
+<h2>Bienvenido a TimeNetwork RH</h2>
+<p>Control inteligente de personal y asistencia.</p>
+</div>
+<div class="cards">
+<div class="card"><small>Total de empleados</small><h2>0</h2></div>
+<div class="card"><small>Asistencias de hoy</small><h2>0</h2></div>
+<div class="card"><small>Retardos</small><h2>0</h2></div>
+<div class="card"><small>Faltas</small><h2>0</h2></div>
+</div>
+<div class="section">
+<h3>Actividad reciente</h3>
+<div class="empty">Todavía no hay registros de asistencia.</div>
+</div>
 </div>
 
+<div class="page" id="empleados">
+<div class="section">
+<h3>Gestión de empleados</h3>
+<p>Administra el personal de tu empresa.</p><br>
+<button class="action" onclick="alert('El registro de empleados se conectará en el siguiente módulo.')">+ Nuevo empleado</button>
+<div class="empty">No hay empleados registrados.</div>
+</div>
+</div>
+
+<div class="page" id="asistencia">
+<div class="section">
+<h3>Control de asistencia QR</h3>
+<p>Próximamente: lector QR para entradas y salidas del personal.</p>
+<div class="empty">Módulo de asistencia pendiente de conexión.</div>
+</div>
+</div>
+
+<div class="page" id="reportes">
+<div class="section">
+<h3>Reportes de personal</h3>
+<p>Consulta asistencias, retardos y faltas.</p>
+<div class="empty">Todavía no hay reportes disponibles.</div>
+</div>
+</div>
+
+<div class="page" id="usuarios">
+<div class="section">
+<h3>Administración de usuarios</h3>
+<p>Gestión de accesos y permisos del sistema.</p>
+<div class="empty">Módulo de usuarios pendiente de configuración.</div>
+</div>
+</div>
+
+<div class="footer">TimeNetwork RH · Connecting the Future</div>
+</main>
+</div>
 <script>
-function showPage(name,button) {
-  document.getElementById('pageTitle').textContent = name;
-  document.getElementById('topTitle').textContent = name;
-  document.getElementById('dashboard').style.display =
-    name === 'Inicio' ? 'block' : 'none';
-  document.getElementById('otherPage').style.display =
-    name === 'Inicio' ? 'none' : 'block';
-
-  document.getElementById('otherTitle').textContent = name;
-  document.getElementById('otherDescription').textContent =
-    'Módulo de ' + name + ' de TimeNetwork RH.';
-
-  document.querySelectorAll('.menu button').forEach(b =>
-    b.classList.remove('active')
-  );
-  if(button) button.classList.add('active');
-
-  document.getElementById('sidebar').classList.remove('open');
+function showPage(page,button){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(page).classList.add('active');
+document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+button.classList.add('active');
+const titles={inicio:'Panel principal',empleados:'Empleados',asistencia:'Asistencia QR',reportes:'Reportes',usuarios:'Usuarios'};
+document.getElementById('pageTitle').textContent=titles[page];
 }
 </script>
 </body>
