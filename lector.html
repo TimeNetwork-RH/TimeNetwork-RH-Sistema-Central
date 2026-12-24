@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimeNetwork RH - Asistencia</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f4f9;
+ color:#203047;
+}
+
+header{
+ background:#14243c;
+ color:white;
+ padding:22px;
+ text-align:center;
+}
+
+header h2{color:#ff922e;margin:0 0 7px}
+
+main{
+ max-width:500px;
+ margin:25px auto;
+ padding:15px;
+}
+
+.panel{
+ background:white;
+ padding:20px;
+ border-radius:14px;
+ margin-bottom:18px;
+ box-shadow:0 3px 12px #0001;
+}
+
+#reader{
+ width:100%;
+ overflow:hidden;
+ border-radius:12px;
+}
+
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:8px;
+ background:#1d6090;
+ color:white;
+ font-size:16px;
+ cursor:pointer;
+ margin-top:10px;
+}
+
+button:disabled{
+ opacity:.5;
+}
+
+#mensaje{
+ padding:14px;
+ border-radius:8px;
+ margin-top:15px;
+ background:#eef2f7;
+ text-align:center;
+}
+
+.success{background:#e4f7eb!important;color:#176534}
+.error{background:#ffe8e8!important;color:#a12424}
+
+.dato{
+ padding:10px 0;
+ border-bottom:1px solid #eee;
+}
+
+.dato strong{float:right}
+
+#movimiento{
+ font-size:25px;
+ font-weight:bold;
+ text-align:center;
+ margin:15px;
+ color:#16803c;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>TimeNetwork RH</h2>
+<div>Control de asistencia</div>
+</header>
+
+<main>
+
+<div class="panel">
+
+<h3>Escanear credencial QR</h3>
+
+<div id="reader"></div>
+
+<button id="iniciar" onclick="iniciarCamara()">
+Activar cámara
+</button>
+
+<button id="detener" onclick="detenerCamara()" disabled>
+Detener cámara
+</button>
+
+<div id="mensaje">
+Esperando para escanear...
+</div>
+
+</div>
+
+<div class="panel">
+
+<h3>Último registro</h3>
+
+<div class="dato">
+Empleado: <strong id="empleado">---</strong>
+</div>
+
+<div class="dato">
+ID: <strong id="idEmpleado">---</strong>
+</div>
+
+<div class="dato">
+Fecha: <strong id="fecha">---</strong>
+</div>
+
+<div class="dato">
+Hora: <strong id="hora">---</strong>
+</div>
+
+<div id="movimiento">---</div>
+
+</div>
+
+</main>
+
+<script>
+
+// CONEXIÓN CON GOOGLE APPS SCRIPT
+
+const URL_SCRIPT =
+"https://script.google.com/macros/s/AKfycbxKCPlOE3hB62Jt4YO0D1vvWYY1LJ4v8wycQ1IGfXk_YO-w1J45woA-HeWoFVfT5lui5g/exec";
+
+let lector = null;
+let procesando = false;
+let temporizador = null;
+
+function mensaje(texto,tipo=""){
+ const m=document.getElementById("mensaje");
+ m.textContent=texto;
+ m.className=tipo;
+}
+
+async function iniciarCamara(){
+
+ if(lector) return;
+
+ try{
+
+  lector=new Html5Qrcode("reader");
+
+  const camaras=await Html5Qrcode.getCameras();
+
+  if(!camaras.length){
+   throw new Error("No se encontró ninguna cámara.");
+  }
+
+  const trasera=camaras.find(c=>
+   /back|rear|environment|trasera|posterior/i.test(c.label)
+  );
+
+  const camara=trasera ? trasera.id : camaras[camaras.length-1].id;
+
+  await lector.start(
+   camara,
+   {
+    fps:10,
+    qrbox:{width:230,height:230}
+   },
+   codigo=>{
+    if(!procesando){
+     procesando=true;
+     registrarQR(codigo);
+    }
+   },
+   ()=>{}
+  );
+
+  document.getElementById("iniciar").disabled=true;
+  document.getElementById("detener").disabled=false;
+
+  mensaje("Cámara activa. Escanea una credencial.");
+
+ }catch(error){
+
+  lector=null;
+  mensaje("No se pudo abrir la cámara: "+error.message,"error");
+
+ }
+
+}
+
+async function detenerCamara(){
+
+ if(!lector)return;
+
+ try{
+  await lector.stop();
+  await lector.clear();
+ }catch(e){}
+
+ lector=null;
+
+ document.getElementById("iniciar").disabled=false;
+ document.getElementById("detener").disabled=true;
+
+ mensaje("Cámara detenida.");
+
+}
+
+function registrarQR(codigo){
+
+ mensaje("Verificando empleado...");
+
+ const callback="respuestaQR";
+
+ window[callback]=function(respuesta){
+
+  clearTimeout(temporizador);
+
+  if(respuesta.ok){
+
+   const d=respuesta.datos;
+
+   document.getElementById("empleado").textContent=d.empleado;
+   document.getElementById("idEmpleado").textContent=d.id;
+   document.getElementById("fecha").textContent=d.fecha;
+   document.getElementById("hora").textContent=d.hora;
+
+   document.getElementById("movimiento").textContent=d.tipo;
+
+   mensaje(
+    "¡"+d.tipo+" registrada correctamente!",
+    "success"
+   );
+
+  }else{
+
+   mensaje(respuesta.error,"error");
+
+  }
+
+  procesando=false;
+
+  const anterior=document.getElementById("respuesta-script");
+  if(anterior)anterior.remove();
+
+ };
+
+ const script=document.createElement("script");
+
+ script.id="respuesta-script";
+
+ script.src=URL_SCRIPT+
+ "?accion=asistencia"+
+ "&codigoQR="+encodeURIComponent(codigo)+
+ "&callback="+callback+
+ "&t="+Date.now();
+
+ script.onerror=function(){
+
+  clearTimeout(temporizador);
+  procesando=false;
+  mensaje("Error de conexión con el servidor.","error");
+  script.remove();
+
+ };
+
+ document.body.appendChild(script);
+
+ temporizador=setTimeout(()=>{
+
+  if(procesando){
+   procesando=false;
+   mensaje("El servidor no respondió. Intenta nuevamente.","error");
+   script.remove();
+  }
+
+ },20000);
+
+}
+
+</script>
+
+</body>
+</html>
