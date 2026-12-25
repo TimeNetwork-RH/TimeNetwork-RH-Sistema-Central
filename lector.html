@@ -158,6 +158,7 @@ let procesando = false;
 let temporizador = null;
 let ultimoCodigoQR = "";
 let qrBloqueado = false;
+let temporizadorDesbloqueo = null;
 
 function mensaje(texto,tipo=""){
  const m=document.getElementById("mensaje");
@@ -185,13 +186,21 @@ async function iniciarCamara(){
 
   const camara=trasera ? trasera.id : camaras[camaras.length-1].id;
 
-  await lector.start(
-   camara,
-   {
-    fps:10,
-    qrbox:{width:230,height:230}
-   },
-codigo => {
+await lector.start(
+  camara,
+  {
+    fps: 10,
+    qrbox: { width: 230, height: 230 }
+  },
+
+  // Cuando detecta un QR
+  codigo => {
+
+    // Cancelar cualquier desbloqueo pendiente
+    if (temporizadorDesbloqueo) {
+      clearTimeout(temporizadorDesbloqueo);
+      temporizadorDesbloqueo = null;
+    }
 
     if (procesando || qrBloqueado) return;
 
@@ -201,9 +210,31 @@ codigo => {
 
     registrarQR(codigo);
 
-},
-  ()=>{}
-  );
+  },
+
+  // Cuando deja de detectar un QR
+  () => {
+
+    if (
+      qrBloqueado &&
+      !procesando &&
+      temporizadorDesbloqueo === null
+    ) {
+
+      temporizadorDesbloqueo = setTimeout(() => {
+
+        qrBloqueado = false;
+        ultimoCodigoQR = "";
+        temporizadorDesbloqueo = null;
+
+        mensaje("Listo. Puedes escanear otra credencial.");
+
+      }, 1500);
+
+    }
+
+  }
+);
 
   document.getElementById("iniciar").disabled=true;
   document.getElementById("detener").disabled=false;
