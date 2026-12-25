@@ -157,8 +157,7 @@ let lector = null;
 let procesando = false;
 let temporizador = null;
 let ultimoCodigoQR = "";
-let ultimaLecturaQR = 0;
-const BLOQUEO_QR = 15000;
+let qrBloqueado = false;
 
 function mensaje(texto,tipo=""){
  const m=document.getElementById("mensaje");
@@ -192,22 +191,13 @@ async function iniciarCamara(){
     fps:10,
     qrbox:{width:230,height:230}
    },
-  codigo => {
+codigo => {
 
-    if (procesando) return;
-
-    const ahora = Date.now();
-
-    if (
-      codigo === ultimoCodigoQR &&
-      ahora - ultimaLecturaQR < BLOQUEO_QR
-    ) {
-      return;
-    }
+    if (procesando || qrBloqueado) return;
 
     procesando = true;
+    qrBloqueado = true;
     ultimoCodigoQR = codigo;
-    ultimaLecturaQR = ahora;
 
     registrarQR(codigo);
 
