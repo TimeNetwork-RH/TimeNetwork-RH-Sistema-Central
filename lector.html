@@ -160,6 +160,12 @@ let ultimoCodigoQR = "";
 let qrBloqueado = false;
 let temporizadorDesbloqueo = null;
 
+// Protección de 60 segundos por credencial
+let ultimoCodigoRegistrado = "";
+let ultimaLecturaRegistrada = 0;
+
+const ESPERA_MISMO_QR = 60000;
+
 function mensaje(texto,tipo=""){
  const m=document.getElementById("mensaje");
  m.textContent=texto;
@@ -194,23 +200,35 @@ await lector.start(
   },
 
   // Cuando detecta un QR
-  codigo => {
+codigo => {
 
-    // Cancelar cualquier desbloqueo pendiente
     if (temporizadorDesbloqueo) {
-      clearTimeout(temporizadorDesbloqueo);
-      temporizadorDesbloqueo = null;
+        clearTimeout(temporizadorDesbloqueo);
+        temporizadorDesbloqueo = null;
     }
 
     if (procesando || qrBloqueado) return;
 
+    const ahora = Date.now();
+
+    // Evitar registrar el mismo QR durante 60 segundos
+    if (
+        codigo === ultimoCodigoRegistrado &&
+        ahora - ultimaLecturaRegistrada < ESPERA_MISMO_QR
+    ) {
+        return;
+    }
+
     procesando = true;
     qrBloqueado = true;
+
     ultimoCodigoQR = codigo;
+    ultimoCodigoRegistrado = codigo;
+    ultimaLecturaRegistrada = ahora;
 
     registrarQR(codigo);
 
-  },
+},
 
   // Cuando deja de detectar un QR
   () => {
